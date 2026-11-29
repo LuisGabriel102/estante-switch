@@ -875,7 +875,7 @@
   {id:"c01002170262e4", n:"Brave × Junction", l:5, s:"cat", gn:"rpgnicho", rom:"nao", h:0, g:0.4, e:0, img:"70273559620a7acd0b7033e5049618778cd6efd34f6aac81a765cf3c0cde5d44.jpg", t:"", et:"mz tb", si:"mztbta"},
   {id:"c010031402633e", n:"Inhuman Resources: A Literary Machination", l:5, s:"cat", gn:"rpgnicho", rom:"nao", h:0, g:0.4, e:0, img:"38c37f796aafaf945a97cade1cb39a2e01c5ff57730a8468061bc7b8a2768484.jpg", t:"", et:"lj hi tl", si:"ljhrhi.1v"},
   {id:"c010001e02636a", n:"Fortuna Magus", l:5, s:"cat", gn:"rpgnicho", rom:"nao", h:0, g:0.3, e:0, img:"7b9a32e4bffdea0b1bb37ce04d146178301f4fb04f3ff336dea3e4fb3758be20.jpg", t:"", et:"jr tb an", si:"tb.s"},
-  {id:"c01002c802640e", n:"Dark Quest: Remastered", l:5, s:"pt", gn:"rpgnicho", rom:"nao", h:0, g:0.5, e:0, img:"b96a670a74e32522ef465a7f6f1557ebe5e275ff9260d124f47e161e95fe69c6.jpg", t:"", et:"mz tb", si:"mztbtagr.ay"},
+  {id:"c01002c802640e", n:"Dark Quest: Remastered", l:5, s:"pt", gn:"rpgnicho", rom:"nao", h:0, g:0.5, gr:1, e:0, img:"b96a670a74e32522ef465a7f6f1557ebe5e275ff9260d124f47e161e95fe69c6.jpg", t:"", et:"mz tb", si:"mztbtagr.ay"},
   {id:"c0100b0d025738", n:"Cat Girl Survivor", l:5, s:"cat", gn:"rpgnicho", rom:"nao", h:0, g:0.7, e:0, img:"130de6bf3b99fd4cbe4434cb7240a6e270e221881e09a249e0b5d2af0b833be4.jpg", t:"", et:"mz tr", si:"mzrl"},
   {id:"c0100b77026504", n:"DUNGEON RAZE", l:5, s:"pt", gn:"rpgnicho", rom:"nao", h:0, g:0.6, e:0, img:"c29c4679927bec0b598d62a4cde7c9ef18631e4f365000589ba5726b2e0e73b3.jpg", t:"", et:"mz tr", si:"mzrlti.3n"},
   {id:"c010032702667a", n:"Kabuto Park", l:5, s:"pt", gn:"rpgnicho", rom:"nao", h:0, g:0.3, e:0, img:"5da27046797719f3fe3c46e5283bec859e896e52b6864e7251b9a325403ea208.jpg", t:"", et:"cb cz cu", si:"cbculu.95"},

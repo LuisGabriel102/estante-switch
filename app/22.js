@@ -202,8 +202,14 @@
   var NEG = {es: ["É jogo de esporte", 2.5, 1], co: ["É jogo de corrida", 2, 1], fe: ["É jogo de festa e minigames", 1.8, 1],
     mp: ["É basicamente multijogador: a graça é jogar com outras pessoas", 2, 0], lu: ["É jogo de luta", 1.2, 1], ti: ["É jogo de tiro", 0.8, 1],
     ca: ["É jogo casual (cartas, mahjong, achar objetos…)", 1.5, 1], ed: ["Nem é bem um jogo: é app ou educativo", 3, 0],
-    ki: ["É feito pra criança", 1.2, 0], ac: ["Pede muito reflexo e ação rápida", 0.8, 0], hr: ["É de terror", 0.6, 0],
+    ki: ["É feito pra criança", 1.2, 0], ac: ["Pede muito reflexo e ação rápida", 0.8, 0],
     pz: ["É mais quebra-cabeça do que história", 0.6, 0]};
+  // 29/11: o dono GOSTA de terror ("senti falta de jogos de terror"): terror saiu do NEG e virou motivo a favor
+  var P_TERROR = 1.2;
+  // à mão: clássicos sem gênero/etiqueta de terror (a mesma lista do TERROR_MAO do mod_L_navegar.js)
+  var TERROR_NOME = /house in fata morgana|emio .{0,3}the smiling man|spirit hunter|death mark( |:|$)|paranormasight|world of horror|fatal frame|signalis/i;
+  function ehTerror(g, k) { return g.gn === "terror" || / tl /.test(" " + (g.et || "") + " ") || !!(k && k.hr) || TERROR_NOME.test(g.n); }
+  window.W_ehTerror = function (g) { return !!g && ehTerror(g, cods(g).k); };
   var NEGK = Object.keys(NEG);
   var TEXTO = {rpg: 1, vn: 1, historia: 1, investigacao: 1, tatica: 1};
   var VETO_TXT = /^(Romance só|A protagonista|Só funciona|Está entre)/;
@@ -261,6 +267,8 @@
       pro(texto ? (ed ? "Da " + ed + ", a mesma editora de " + quem(edIt) : "Da mesma editora de " + quem(edIt)) : "", 0.8);
     }
     if (comoPar && pros) pros.push(["Parecido com " + quem(par), 0.7]);   // só texto: não mexe na conta
+    var terror = !forca && ehTerror(g, k);
+    if (terror) { pro("É de terror, que você curte", P_TERROR); falou.hr = 1; }
 
     // pistas que aparecem muito no que você marca
     var gosta = [];
@@ -300,7 +308,7 @@
       contra(texto ? nd[0] + (nd[2] ? ((p.cod[x] || 0) ? " — tipo que você quase não marca" : " — tipo que você nunca marca") : "") : "", p.negW[x]);
       negou = true;
     }
-    if (!negou && !forca && p.n >= 15 && g.gn !== "rpg") {
+    if (!negou && !forca && !terror && p.n >= 15 && g.gn !== "rpg") {
       if (!p.gen[g.gn]) contra("Você nunca marcou nada de " + gnTxt, 1.2);
       else if (share < 0.03) contra("Você quase não marca jogos de " + gnTxt, 0.6);
     }
@@ -343,7 +351,9 @@
       var peq = (g.g != null && g.g <= 2) || (h && h <= 15) || k.cu, lon = (h >= 40) || k.lg;
       semPT = k.st ? 0.4 : peq && !lon ? 0.3 : lon && TEXTO[g.gn] ? -0.6 : -0.2;
     }
-    st = stC[g.id] = {veto: veto, b: b, h: h, semPT: semPT, retro: g.gn === "rpg" && !!(k.px || k.mz || k.lj), ks: Object.keys(k), ed: c.ed};
+    var terror = !veto && ehTerror(g, k);
+    if (terror) b += P_TERROR;
+    st = stC[g.id] = {veto: veto, b: b, h: h, semPT: semPT, retro: g.gn === "rpg" && !!(k.px || k.mz || k.lj), ks: Object.keys(k), ed: c.ed, terror: terror};
     return st;
   }
   var IDI = {dub: 0.6, leg: 0.5, fa: 0.4, minha: 0.6};
@@ -358,14 +368,14 @@
     var ng = 0, negou = false;
     for (i = 0; i < st.ks.length; i++) {
       x = st.ks[i];
-      if (p.gostaSet[x] && !(falou && falou[x])) ng++;
+      if (p.gostaSet[x] && !(falou && falou[x]) && !(x === "hr" && st.terror)) ng++;
       if (p.negW[x]) { s -= p.negW[x]; negou = true; }
     }
     s += 0.5 * Math.min(2, ng);
     if (plano(g, "q")) s += 1;
     var ik = idiomaKey(g);
     s += ik ? IDI[ik] || 0 : st.semPT;
-    if (!negou && !st.veto && p.n >= 15 && g.gn !== "rpg") s -= !p.gen[g.gn] ? 1.2 : share < 0.03 ? 0.6 : 0;
+    if (!negou && !st.veto && !st.terror && p.n >= 15 && g.gn !== "rpg") s -= !p.gen[g.gn] ? 1.2 : share < 0.03 ? 0.6 : 0;
     if (st.h >= 80 && p.longo < 0.08) s -= 0.4; else if (st.h && st.h <= 4 && p.curto < 0.08) s -= 0.3;
     if (state.fav.has(g.id)) s += 1.5; else if (state.sel.has(g.id) || plano(g, "w")) s += 1;
     return {nivel: st.veto ? "nao" : s >= 3 ? "sim" : s <= 0 ? "nao" : "talvez", s: Math.round(s * 10) / 10};

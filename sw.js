@@ -6,13 +6,13 @@
 //   troca a velha sozinha (sem internet, vale a velha)
 // - capas e fotos (wsrv.nl): toda imagem vista fica guardada (as últimas ~4.000) e abre daqui na próxima vez, até sem internet.
 //   As que você manda "Guardar no aparelho" ficam num lugar à parte, que não é limpo sozinho.
-const VERSAO = "e6a8df9d24";
+const VERSAO = "d599dcb5fe";
 const APP = "estante-app-" + VERSAO;
 const PACS = "estante-pacotes";
 const VISTAS = "estante-imgs-vistas";      // capas e fotos vistas (limpeza automática: as mais antigas saem)
 const GUARD = "estante-imgs-guardadas";    // as do botão "Guardar no aparelho" (só saem quando você apaga)
 const MAX_VISTAS = 4000;
-const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app/01.js?v=2ed4e5b5cc", "./app/02.js?v=853e066705", "./app/03.js?v=de80d68f6a", "./app/04.js?v=f9a7a7e2ec", "./app/05.js?v=4938ad09b1", "./app/06.js?v=937b741612", "./app/07.js?v=75381df2d3", "./app/08.js?v=2cde205886", "./app/09.js?v=10d3521e10", "./app/10.js?v=b26c303a2c", "./app/11.js?v=81235580e8", "./app/12.js?v=e35e1cd4a6", "./app/13.js?v=d7c63e99ea", "./app/14.js?v=a1d2fb87bb", "./app/15.js?v=72701c4802", "./app/16.js?v=103e2ebfd9", "./app/17.js?v=6aa0fe7b76", "./app/18.js?v=39a2080f46", "./app/19.js?v=23b72cd9de", "./app/20.js?v=c80e48288d", "./app/21.js?v=0d592f0dfb", "./app/22.js?v=761020df5d", "./app/23.js?v=ec85425971", "./app/24.js?v=6890a9427f", "./app/25.js?v=51ccf84e27", "./app/26.js?v=f3afba0ddf", "./app/27.js?v=7bf9716ce5"];
+const ARQUIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./app/01.js?v=a280072611", "./app/02.js?v=853e066705", "./app/03.js?v=de80d68f6a", "./app/04.js?v=f9a7a7e2ec", "./app/05.js?v=4938ad09b1", "./app/06.js?v=937b741612", "./app/07.js?v=75381df2d3", "./app/08.js?v=2cde205886", "./app/09.js?v=10d3521e10", "./app/10.js?v=b26c303a2c", "./app/11.js?v=81235580e8", "./app/12.js?v=e35e1cd4a6", "./app/13.js?v=d7c63e99ea", "./app/14.js?v=a1d2fb87bb", "./app/15.js?v=72701c4802", "./app/16.js?v=103e2ebfd9", "./app/17.js?v=6aa0fe7b76", "./app/18.js?v=39a2080f46", "./app/19.js?v=23b72cd9de", "./app/20.js?v=229c074675", "./app/21.js?v=0d592f0dfb", "./app/22.js?v=49cafa8277", "./app/23.js?v=ec85425971", "./app/24.js?v=6890a9427f", "./app/25.js?v=51ccf84e27", "./app/26.js?v=6719500d79", "./app/27.js?v=4a5ce1f556", "./app/28.js?v=7bf9716ce5"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(APP).then(function (c) { return c.addAll(ARQUIVOS); }).then(function () { return self.skipWaiting(); }));
