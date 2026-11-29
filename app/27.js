@@ -197,16 +197,16 @@
   if (typeof tamOk === "function") {
     var tamAntL = tamOk;
     tamOk = function (g) {
-      return (!state.lNota || nt(g) >= state.lNota) && (ignCor || !usaCor() || state.lCor.indexOf(corDe(g)) >= 0) && tamAntL.apply(this, arguments);
+      return (!state.soTerror || terrorOk(g)) && (!state.lNota || nt(g) >= state.lNota) && (ignCor || !usaCor() || state.lCor.indexOf(corDe(g)) >= 0) && tamAntL.apply(this, arguments);
     };
   }
   if (typeof filtrosAtivos === "function") {
     var ativosAntL = filtrosAtivos;
-    filtrosAtivos = function () { return ativosAntL.apply(this, arguments) + (state.lNota ? 1 : 0) + (usaCor() ? 1 : 0); };
+    filtrosAtivos = function () { return ativosAntL.apply(this, arguments) + (state.lNota ? 1 : 0) + (usaCor() ? 1 : 0) + (state.soTerror ? 1 : 0); };
   }
   if (typeof limparFiltros === "function") {
     var limparAntL = limparFiltros;
-    limparFiltros = function () { state.lNota = 0; gravar(KN, 0); state.lCor = []; gravar(KC, []); return limparAntL.apply(this, arguments); };
+    limparFiltros = function () { state.lNota = 0; gravar(KN, 0); state.lCor = []; gravar(KC, []); state.soTerror = false; return limparAntL.apply(this, arguments); };
   }
   // a nota de gosto dos 19 mil: o mod_W guarda, mas só depois de calculada (alguns segundos depois de abrir, e de novo
   // depois de cada marcação). Aqui: calcula em pedaços (aquecer) e avisa quem esperava; enquanto isso, "calculando…".
@@ -254,7 +254,7 @@
   }
   function assin() {
     return [state.status, state.list, state.onlyHype, state.genre, state.onlyMarked, state.onlyFav, state.rom, state.minha, state.plano, state.dur,
-      state.idioma, state.size, state.onlyNew, state.plAtiva, state.soJoia, state.lNota, usaCor() ? state.lCor.join("+") : "", state.q, chipsAss(), DATA.length,
+      state.idioma, state.size, state.onlyNew, state.plAtiva, state.soJoia, state.soTerror ? "T" : "", state.lNota, usaCor() ? state.lCor.join("+") : "", state.q, chipsAss(), DATA.length,
       state.onlyFav || state.size === "cabe" ? state.fav.size + ":" + state.sel.size : ""].join("|");
   }
   function filtroK() { var a = assin().split("|"); a.splice(a.length - 2, 1); return a.join("|"); }
@@ -395,7 +395,8 @@
       else if (c === "trad") l = b.lista.filter(trad);
       else if (c === "terror") l = b.lista.filter(terrorOk);
       else l = b.lista;
-      r = c === "terror" && (o || "cara") === "cara" ? ordemTerror(l) : ordenar(l, o || "cara");
+      // filtro "👻 Terror pra você" ligado: a ordem "Mais a sua cara" vira a mesma da seção
+      r = (c === "terror" || state.soTerror) && (o || "cara") === "cara" ? ordemTerror(l) : ordenar(l, o || "cara");
       if (c === "trad" && !o) r.sort(function (a, z) { var x1 = ORD_TRAD[minhaTr(a)], x2 = ORD_TRAD[minhaTr(z)]; return (x1 === undefined ? 3 : x1) - (x2 === undefined ? 3 : x2); });
     }
     T["col_" + c.split(":")[0]] = Math.round(performance.now() - t0);
@@ -470,6 +471,7 @@
     if (state.onlyHype) add("🔥 Os que você destacou", function () { por("onlyHype", false); });
     if (state.onlyNew) add("✨ Novos na lista", function () { por("onlyNew", false); });
     if (state.soJoia) add("💎 Só joias", function () { por("soJoia", false); });
+    if (state.soTerror) add("👻 Terror pra você", function () { por("soTerror", false); });
     if (state.plano !== "all") add(state.plano === "w" ? "▶ Quero jogar" : txtOpcao("plano", state.plano), function () { por("plano", "all"); });
     if (state.minha !== "all") add(txtOpcao("minha", state.minha), function () { por("minha", "all"); });
     if (state.list !== "tudo") add(txtOpcao("lista", state.list), function () { por("list", "tudo"); try { renderTiles(); } catch (e) {} });
@@ -1091,6 +1093,9 @@
           var on = state.lCor.indexOf(x[0]) >= 0 && state.lCor.length < 3;
           return pill("cor", x[0], x[1] + " " + x[2], on, cc ? cc[x[0]] || 0 : null) ;
         }).join("") + "</div>" + (cc ? "" : '<p class="l-f-calc">calculando…</p>');
+        // 29/11 ("isso não deveria estar em filtro?"): o terror também é filtro, combinável com as bolinhas e o resto
+        var nTer = state.soTerror ? b.lista.length : b.lista.filter(terrorOk).length;
+        corpoS += '<div class="l-pills">' + pill("terror", "1", "👻 Terror pra você", !!state.soTerror, nTer) + "</div>";
         return '<section class="l-f-sec"><h3>' + s.t + ' <small>(' + s.dica + ")</small></h3>" + corpoS + "</section>";
       }
       if (s.id === "gen") {
@@ -1186,6 +1191,7 @@
       if (lc.length >= 3) lc = [];   // as três ligadas = tanto faz
       por("lCor", CORES.map(function (x) { return x[0]; }).filter(function (c2) { return lc.indexOf(c2) >= 0; }));
     }
+    else if (op === "terror") por("soTerror", !state.soTerror);
     else if (op === "etq") etqPor(v, b.getAttribute("aria-pressed") !== "true");
     else if (op === "meus") { var m = MEUS.filter(function (x) { return x[0] === v; })[0]; if (m) m[3](!m[2]()); }
     else {
