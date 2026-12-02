@@ -33,7 +33,7 @@
     DATA.forEach(function (g) { var k = norm(g.n); if (k && !porNome.has(k)) porNome.set(k, g.id); });
     return porNome;
   }
-  (window.CAT_AO_CRESCER || []).push(function () { porNome = null; if (dlg && dlg.open) desenhar(); });
+  (window.CAT_AO_CRESCER || []).push(function () { porNome = null; if (dlg && dlg.open && dados) redesenhar(); });
 
   // ---------- estilo ----------
   var css = document.createElement("style");
@@ -65,7 +65,25 @@
     ".y-x2 { margin: 0; font-size: 14px; color: #b25e00; font-weight: 600; }",
     ".y-bts { display: flex; gap: 8px; flex-wrap: wrap; } .y-bts .btn, .y-bts a.btn { min-height: 42px; font-size: 14px; text-decoration: none; display: inline-flex; align-items: center; }",
     ".y-bts .y-q[aria-pressed=\"true\"] { background: #ffd23f; color: #1a1a1a; border-color: #ffd23f; }",
-    ".y-vazio { color: var(--muted); font-size: 15px; }"
+    ".y-vazio { color: var(--muted); font-size: 15px; }",
+    // 02/12: grade de capas e ficha do port
+    ".y-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; }",
+    "@media (min-width: 700px) { .y-grade { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } }",
+    ".y-card { display: grid; gap: 4px; align-content: start; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; font: inherit; cursor: pointer; min-width: 0; }",
+    ".y-capa { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }",
+    ".y-capa img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }",
+    ".y-ini { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; font-weight: 800; color: var(--muted); }",
+    ".y-pt { position: absolute; left: 6px; top: 6px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: rgba(255,255,255,.92); box-shadow: 0 0 0 2px var(--yc); }",
+    ".y-qq { position: absolute; right: 6px; top: 6px; z-index: 2; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #ffd23f; color: #1a1a1a; font-size: 16px; }",
+    ".y-nome { font-size: 13.5px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }",
+    ".y-plat { font-size: 12px; color: var(--muted); }",
+    ".y-card:hover .y-capa, .y-card:focus-visible .y-capa { outline: 3px solid var(--accent); }",
+    ".y-volta { justify-self: start; min-height: 44px; }",
+    ".y-ficha { display: grid; grid-template-columns: minmax(110px, 38%) 1fr; gap: 14px; align-items: start; }",
+    ".y-capa-g { border-left: 5px solid var(--yc); }",
+    ".y-fi { display: grid; gap: 6px; } .y-fi h3 { margin: 0; font-size: 21px; line-height: 1.2; }",
+    ".y-desc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: grid; gap: 6px; }",
+    ".y-desc h4 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); } .y-desc p { margin: 0; line-height: 1.55; font-size: 15px; } .y-desc small { color: var(--muted); }"
   ].join("\n");
   document.head.appendChild(css);
 
@@ -116,20 +134,42 @@
       desejos.map(function (d, i) { var j = temPort(d); return '<div class="y-dl"><b>' + esc(d) + "</b>" + (j ? '<span class="y-ok">✅ Tem port: ' + esc(SIT[j.s][1].split(" (")[0].toLowerCase()) + "</span>" : '<span class="y-nao">Ainda não tem</span>') +
         '<button type="button" data-y-tira="' + i + '" aria-label="Tirar ' + esc(d) + ' da lista">✕</button></div>'; }).join("") +
       '<form class="y-add" id="y-add"><input id="y-novo" type="text" placeholder="Nome do jogo" autocomplete="off" aria-label="Jogo que eu quero que ganhe port"><button type="submit" class="btn">Adicionar</button></form></section>';
-    h += '<p class="y-conta">' + lista.length + (lista.length === 1 ? " jogo" : " jogos") + "</p>";
-    h += lista.length ? lista.map(function (j) {
-      var st = SIT[j.s] || SIT.comeco, id = est.get(j.k), q = quero.has(j.n);
-      return '<article class="y-j" style="--yc:' + st[2] + '"><h4>' + esc(j.n) + "</h4>" +
-        '<p class="y-de">' + esc([j.p, j.a].filter(Boolean).join(" · ")) + " · " + esc(j.t) + "</p>" +
-        '<span class="y-sit">' + st[0] + " " + esc(st[1]) + "</span>" +
-        (j.v || j.d ? '<p class="y-de">' + (j.v ? "Versão " + esc(j.v) : "") + (j.v && j.d ? " · " : "") + (j.d ? esc(dataBR(j.d)) : "") + "</p>" : "") +
-        (j.x ? '<p class="y-x2">⚠️ ' + esc(j.x) + "</p>" : "") +
-        '<div class="y-bts"><button type="button" class="btn y-q" data-y-q="' + esc(j.n) + '" aria-pressed="' + q + '">' + (q ? "★ Quero" : "☆ Quero") + "</button>" +
-        (id ? '<button type="button" class="btn" data-y-ficha="' + esc(id) + '">Ver na estante</button>' : "") +
-        '<a class="btn" href="' + esc(j.u) + '" target="_blank" rel="noopener">Página do projeto ↗</a></div></article>';
-    }).join("") : '<p class="y-vazio">Nenhum jogo com esses filtros.</p>';
+    h += '<p class="y-conta">' + lista.length + (lista.length === 1 ? " jogo" : " jogos") + " · toque na capa para ver o jogo</p>";
+    // 02/12 (pedido dele): grade de capas como os outros jogos da Estante; tocar abre a ficha do port
+    h += lista.length ? '<div class="y-grade">' + lista.map(function (j) {
+      var st = SIT[j.s] || SIT.comeco, q = quero.has(j.n);
+      return '<button type="button" class="y-card" data-y-ver="' + esc(j.n) + '"><span class="y-capa">' + capaHTML(j, 300) +
+        '<span class="y-pt" style="--yc:' + st[2] + '" title="' + esc(st[1]) + '">' + st[0] + "</span>" + (q ? '<span class="y-qq" aria-label="Quero">★</span>' : "") + "</span>" +
+        '<span class="y-nome">' + esc(j.n) + '</span><span class="y-plat">' + esc(j.p) + "</span></button>";
+    }).join("") + "</div>" : '<p class="y-vazio">Nenhum jogo com esses filtros.</p>';
     corpo.innerHTML = h;
   }
+  // capa: caixa do jogo (LaunchBox); sem caixa, uma foto do jogo; sem nada, as iniciais
+  function capaHTML(j, w) {
+    if (j.c) return '<img alt="" loading="lazy" referrerpolicy="no-referrer" class="' + (j.cf ? "cf" : "") + '" src="https://wsrv.nl/?url=images.launchbox-app.com/' + encodeURIComponent(j.c) + "&w=" + w + '&output=webp" onerror="this.remove()">' +
+      '<span class="y-ini">' + esc(j.n.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join("")) + "</span>";
+    return '<span class="y-ini">' + esc(j.n.replace(/[^A-Za-z0-9 ]/g, "").split(" ").filter(Boolean).slice(0, 2).map(function (p) { return p[0]; }).join("")) + "</span>";
+  }
+  // ficha de um port (dentro da mesma tela): capa grande, descrição em português e os botões
+  var fichaN = null, rolagem = 0;
+  function desenharFicha() {
+    var j = dados.jogos.find(function (x) { return x.n === fichaN; }); if (!j) { fichaN = null; desenhar(); return; }
+    var st = SIT[j.s] || SIT.comeco, id = mapaEstante().get(j.k), q = quero.has(j.n);
+    corpo.innerHTML = '<button type="button" class="btn y-volta" data-y-volta>← Voltar à lista</button>' +
+      '<article class="y-ficha" style="--yc:' + st[2] + '"><span class="y-capa y-capa-g">' + capaHTML(j, 600) + "</span>" +
+      '<div class="y-fi"><h3>' + esc(j.n) + "</h3>" +
+      '<p class="y-de">' + esc([j.p, j.a].filter(Boolean).join(" · ")) + "</p>" +
+      '<span class="y-sit">' + st[0] + " " + esc(st[1]) + "</span>" +
+      '<p class="y-de">' + esc(j.t) + (j.v ? " · versão " + esc(j.v) : "") + (j.d ? " · " + esc(dataBR(j.d)) : "") + "</p></div></article>" +
+      (j.x ? '<p class="y-x2">⚠️ ' + esc(j.x) + "</p>" : "") +
+      (j.ds ? '<section class="y-desc"><h4>O que é</h4><p>' + esc(j.ds) + '</p><small>Descrição traduzida automaticamente.</small></section>' : "") +
+      '<p class="y-de">Port feito por fã: precisa do Switch desbloqueado e dos arquivos do jogo original. Como instalar: na página do projeto.</p>' +
+      '<div class="y-bts"><button type="button" class="btn y-q" data-y-q="' + esc(j.n) + '" aria-pressed="' + q + '">' + (q ? "★ Quero" : "☆ Quero") + "</button>" +
+      (id ? '<button type="button" class="btn" data-y-ficha="' + esc(id) + '">Ver na estante</button>' : "") +
+      '<a class="btn" href="' + esc(j.u) + '" target="_blank" rel="noopener">Página do projeto ↗</a></div>';
+    corpo.scrollTop = 0;
+  }
+  function redesenhar() { if (fichaN) desenharFicha(); else desenhar(); }
   function abrir() {
     if (!dlg.open) dlg.showModal();
     dlg.querySelector("#y-busca").value = f.q || "";
@@ -146,7 +186,9 @@
     if (t.hasAttribute("data-y-fecha")) { dlg.close(); return; }
     if (t.hasAttribute("data-y-s")) { f.s = t.getAttribute("data-y-s"); salvarF(); desenhar(); return; }
     if (t.id === "y-so") { f.so = !f.so; salvarF(); desenhar(); return; }
-    if (t.hasAttribute("data-y-q")) { var n = t.getAttribute("data-y-q"); if (quero.has(n)) quero.delete(n); else quero.add(n); gravar(KQ, Array.from(quero)); desenhar(); return; }
+    if (t.hasAttribute("data-y-ver")) { rolagem = corpo.scrollTop; fichaN = t.getAttribute("data-y-ver"); desenharFicha(); return; }
+    if (t.hasAttribute("data-y-volta")) { fichaN = null; desenhar(); corpo.scrollTop = rolagem; return; }
+    if (t.hasAttribute("data-y-q")) { var n = t.getAttribute("data-y-q"); if (quero.has(n)) quero.delete(n); else quero.add(n); gravar(KQ, Array.from(quero)); redesenhar(); return; }
     if (t.hasAttribute("data-y-tira")) { desejos.splice(+t.getAttribute("data-y-tira"), 1); gravar(KD, desejos); desenhar(); return; }
     if (t.hasAttribute("data-y-ficha")) { var id = t.getAttribute("data-y-ficha"); dlg.close(); if (typeof abrirFicha === "function") abrirFicha(id); return; }
   });
@@ -157,6 +199,7 @@
     if (v && desejos.indexOf(v) < 0) { desejos.push(v); gravar(KD, desejos); }
     desenhar();
   });
+  dlg.addEventListener("close", function () { fichaN = null; });
   dlg.addEventListener("change", function (e) { if (e.target.id === "y-plat") { f.p = e.target.value; salvarF(); desenhar(); } });
   var bt = null;
   dlg.addEventListener("input", function (e) {
