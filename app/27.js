@@ -533,7 +533,8 @@
   (function () { var m = $("mostrando"); if (m && m.parentNode) m.parentNode.insertBefore(elAtivos2, m); })();
 
   // atalhos: os botões do topo (de outros módulos) continuam no DOM; aqui um atalho que clica neles
-  var ATALHOS = ["e-abrir", "r-abrir", "t-abrir", "j-abrir", "s-abrir", "k-abrir", "v-abrir", "n-abrir", "g-abrir", "p-abrir", "h-botao", "c-aj-btn"];
+  var ATALHOS = ["e-abrir", "r-abrir", "y-abrir", "t-abrir", "j-abrir",   // 02/12: y = 🔧 Ports (ele não achou o botão: ficava escondido)
+     "s-abrir", "k-abrir", "v-abrir", "n-abrir", "g-abrir", "p-abrir", "h-botao", "c-aj-btn"];
   // no celular: os 4 mais usados + "⋯ Mais" (o resto aparece embaixo, em linhas; nada rola pro lado)
   var atalhosTodos = false;
   function pintarAtalhos() {
