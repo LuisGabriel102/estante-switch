@@ -197,16 +197,16 @@
   if (typeof tamOk === "function") {
     var tamAntL = tamOk;
     tamOk = function (g) {
-      return (!state.soTerror || terrorOk(g)) && (!state.lNota || nt(g) >= state.lNota) && (ignCor || !usaCor() || state.lCor.indexOf(corDe(g)) >= 0) && tamAntL.apply(this, arguments);
+      return (!state.soTerror || terrorOk(g)) && (!state.soRomance || romOk(g)) && (!state.lNota || nt(g) >= state.lNota) && (ignCor || !usaCor() || state.lCor.indexOf(corDe(g)) >= 0) && tamAntL.apply(this, arguments);
     };
   }
   if (typeof filtrosAtivos === "function") {
     var ativosAntL = filtrosAtivos;
-    filtrosAtivos = function () { return ativosAntL.apply(this, arguments) + (state.lNota ? 1 : 0) + (usaCor() ? 1 : 0) + (state.soTerror ? 1 : 0); };
+    filtrosAtivos = function () { return ativosAntL.apply(this, arguments) + (state.lNota ? 1 : 0) + (usaCor() ? 1 : 0) + (state.soTerror ? 1 : 0) + (state.soRomance ? 1 : 0); };
   }
   if (typeof limparFiltros === "function") {
     var limparAntL = limparFiltros;
-    limparFiltros = function () { state.lNota = 0; gravar(KN, 0); state.lCor = []; gravar(KC, []); state.soTerror = false; return limparAntL.apply(this, arguments); };
+    limparFiltros = function () { state.lNota = 0; gravar(KN, 0); state.lCor = []; gravar(KC, []); state.soTerror = false; state.soRomance = false; return limparAntL.apply(this, arguments); };
   }
   // a nota de gosto dos 19 mil: o mod_W guarda, mas só depois de calculada (alguns segundos depois de abrir, e de novo
   // depois de cada marcação). Aqui: calcula em pedaços (aquecer) e avisa quem esperava; enquanto isso, "calculando…".
@@ -254,7 +254,7 @@
   }
   function assin() {
     return [state.status, state.list, state.onlyHype, state.genre, state.onlyMarked, state.onlyFav, state.rom, state.minha, state.plano, state.dur,
-      state.idioma, state.size, state.onlyNew, state.plAtiva, state.soJoia, state.soTerror ? "T" : "", state.lNota, usaCor() ? state.lCor.join("+") : "", state.q, chipsAss(), DATA.length,
+      state.idioma, state.size, state.onlyNew, state.plAtiva, state.soJoia, state.soTerror ? "T" : "", state.soRomance ? "R" : "", state.lNota, usaCor() ? state.lCor.join("+") : "", state.q, chipsAss(), DATA.length,
       state.onlyFav || state.size === "cabe" ? state.fav.size + ":" + state.sel.size : ""].join("|");
   }
   function filtroK() { var a = assin().split("|"); a.splice(a.length - 2, 1); return a.join("|"); }
@@ -365,6 +365,19 @@
     return 0.45 * gosto(g) + q + (terrorDeVerdade(g) ? 20 : 0) + (TERROR_CLASSICO.test(g.n) ? 30 : 0);
   }
   window.L_notaTerror = notaTerror;
+  // 07/12: 💕 Romance pra você — campo rh:1 (pre_lista.py + dados/romance_homem.json): visual novel/namoro com
+  // protagonista homem e romance com mulher; fora vetos (ms/ot) e romance entre garotas. Ordem: qualidade + gosto + clássicos.
+  var ROM_CLASSICO = /steins;gate|tsukihime|fate\/stay night|fate\/hollow|clannad|muv-luv|little busters|^kanon$|ever 17|chaos;(child|head)|doki doki literature|fata morgana|if my heart had wings|aokana|senren|love esquire|^island$|robotics;notes|^air$|planetarian/i;
+  function romOk(g) { return g.rh === 1 && g.s !== "veto" && !g.x && !/mario/i.test(g.n); }
+  function notaRomance(g) {
+    var n = nt(g), q = n ? (n - 70) * 1.5 : (g.l && g.l <= 4 ? 0 : -18);
+    return 0.45 * gosto(g) + q + (ROM_CLASSICO.test(g.n) ? 30 : 0);
+  }
+  function ordemRomance(l) {
+    var d = l.map(function (g) { return [notaRomance(g), nt(g), -posNome(g), g]; });
+    d.sort(function (a, b) { return (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2]); });
+    return d.map(function (x) { return x[3]; });
+  }
   function ordemTerror(l) {
     var d = l.map(function (g) { return [notaTerror(g), nt(g), -posNome(g), g]; });
     d.sort(function (a, b) { return (b[0] - a[0]) || (b[1] - a[1]) || (b[2] - a[2]); });
@@ -396,7 +409,8 @@
       else if (c === "terror") l = b.lista.filter(terrorOk);
       else l = b.lista;
       // filtro "👻 Terror pra você" ligado: a ordem "Mais a sua cara" vira a mesma da seção
-      r = (c === "terror" || state.soTerror) && (o || "cara") === "cara" ? ordemTerror(l) : ordenar(l, o || "cara");
+      r = (c === "terror" || state.soTerror) && (o || "cara") === "cara" ? ordemTerror(l)
+        : state.soRomance && (o || "cara") === "cara" ? ordemRomance(l) : ordenar(l, o || "cara");
       if (c === "trad" && !o) r.sort(function (a, z) { var x1 = ORD_TRAD[minhaTr(a)], x2 = ORD_TRAD[minhaTr(z)]; return (x1 === undefined ? 3 : x1) - (x2 === undefined ? 3 : x2); });
     }
     T["col_" + c.split(":")[0]] = Math.round(performance.now() - t0);
@@ -472,6 +486,7 @@
     if (state.onlyNew) add("✨ Novos na lista", function () { por("onlyNew", false); });
     if (state.soJoia) add("💎 Só joias", function () { por("soJoia", false); });
     if (state.soTerror) add("👻 Terror pra você", function () { por("soTerror", false); });
+    if (state.soRomance) add("💕 Romance pra você", function () { por("soRomance", false); });
     if (state.plano !== "all") add(state.plano === "w" ? "▶ Quero jogar" : txtOpcao("plano", state.plano), function () { por("plano", "all"); });
     if (state.minha !== "all") add(txtOpcao("minha", state.minha), function () { por("minha", "all"); });
     if (state.list !== "tudo") add(txtOpcao("lista", state.list), function () { por("list", "tudo"); try { renderTiles(); } catch (e) {} });
@@ -1097,6 +1112,9 @@
         // 29/11 ("isso não deveria estar em filtro?"): o terror também é filtro, combinável com as bolinhas e o resto
         var nTer = state.soTerror ? b.lista.length : b.lista.filter(terrorOk).length;
         corpoS += '<div class="l-pills">' + pill("terror", "1", "👻 Terror pra você", !!state.soTerror, nTer) + "</div>";
+        // 07/12: 💕 Romance pra você (protagonista homem + romance com mulher, sem romance entre garotas)
+        var nRom = state.soRomance ? b.lista.length : b.lista.filter(romOk).length;
+        corpoS += '<div class="l-pills">' + pill("romance", "1", "💕 Romance pra você", !!state.soRomance, nRom) + "</div>";
         return '<section class="l-f-sec"><h3>' + s.t + ' <small>(' + s.dica + ")</small></h3>" + corpoS + "</section>";
       }
       if (s.id === "gen") {
@@ -1193,6 +1211,7 @@
       por("lCor", CORES.map(function (x) { return x[0]; }).filter(function (c2) { return lc.indexOf(c2) >= 0; }));
     }
     else if (op === "terror") por("soTerror", !state.soTerror);
+    else if (op === "romance") por("soRomance", !state.soRomance);
     else if (op === "etq") etqPor(v, b.getAttribute("aria-pressed") !== "true");
     else if (op === "meus") { var m = MEUS.filter(function (x) { return x[0] === v; })[0]; if (m) m[3](!m[2]()); }
     else {
