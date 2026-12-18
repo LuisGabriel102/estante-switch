@@ -583,7 +583,7 @@
   {id:"c010021701faa4", n:"Offroad Truck Simulator", l:5, s:"cat", gn:"gestao", rom:"nao", h:0, g:0.4, e:0, img:"92ab91f6be4780c8fa1a676312276808594de3b6f9290a28473cf4274f9dd802.jpg", t:"", si:".48"},
   {id:"c0100baf01fae4", n:"Love is all around", l:5, s:"cat", gn:"gestao", rom:"sim", h:0, g:6.6, e:0, img:"901417cdf72f8ba8109b710f416924704db8b2dc8130d346ec8db1ebf83e0f4f.jpg", t:"", et:"rm hi cz", si:"nmhifz.bg"},
   {id:"c0100fc301fb3e", n:"AirStrike Command: Tactical Assault Operation", l:5, s:"cat", gn:"gestao", rom:"nao", h:0, g:1.1, e:0, img:"ce974488341c38d905b6db73a1c1ab477879a55b63e77c86626a3033149feeb5.jpg", t:"", si:"tati.2g"},
-  {id:"c01000c401ee42", n:"Love in Login", l:5, s:"cat", gn:"gestao", rom:"sim", h:0, g:1.2, e:0, img:"c209c5b3c4003e313176f7d5aa475ca305dc082326996029f21bda10f944bfb1.jpg", t:"", et:"rm", si:".qd"},
+  {id:"c01000c401ee42", n:"Love in Login", l:5, s:"cat", gn:"gestao", rom:"sim", h:0, g:1.2, e:0, img:"c209c5b3c4003e313176f7d5aa475ca305dc082326996029f21bda10f944bfb1.jpg", t:"", et:"rm", si:".qd", j18:"v47580"},
   {id:"c010010701fb5e", n:"Kemono Teatime", l:5, s:"cat", gn:"gestao", rom:"nc", h:0, g:1.6, e:0, img:"7617d534199a1ebacfe01d9a28f4603a5afe04e5e150ee76c8e4af1d8a36f0ea.jpg", t:"", si:".8x"},
   {id:"c01001c101fc52", n:"Japanese Rail Sim: Hakone Town of Natural Beauty and Hot Springs", l:5, s:"cat", gn:"gestao", rom:"nao", h:0, g:7.1, e:0, img:"43937c1d2bc9275af51ed300f0b266183d522f4a890fe86f48387a46af280cef.jpg", t:"", si:".b1"},
   {id:"c010087301fcba", n:"Drone Pilot: Extreme Flight Simulator", l:5, s:"cat", gn:"gestao", rom:"nao", h:0, g:0.6, e:0, img:"fa28603e81a61f69968e7e4f5cb71e0245af9099dfdb4f0e30cd0b5e6d3618a6.jpg", t:"", si:"es.l"},
